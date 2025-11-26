@@ -1,0 +1,135 @@
+<alloy builddate="2025-01-09T08:17:18.350Z">
+
+<instance bitwidth="4" maxseq="5" mintrace="-1" maxtrace="-1" command="Run run$1 for 5" filename="C:\Users\Sean Samaroo\Desktop\alloy\model-1.als" tracelength="1" looplength="1">
+
+<sig label="seq/Int" ID="0" parentID="1" builtin="yes">
+</sig>
+
+<sig label="Int" ID="1" parentID="2" builtin="yes">
+</sig>
+
+<sig label="String" ID="3" parentID="2" builtin="yes">
+</sig>
+
+<sig label="this/Admin" ID="4" parentID="5" one="yes">
+   <atom label="Admin$0"/>
+</sig>
+
+<sig label="this/Analyst" ID="6" parentID="5" one="yes">
+   <atom label="Analyst$0"/>
+</sig>
+
+<sig label="this/Guest" ID="7" parentID="5" one="yes">
+   <atom label="Guest$0"/>
+</sig>
+
+<sig label="this/User" ID="5" parentID="2" abstract="yes">
+</sig>
+
+<sig label="this/Store" ID="8" parentID="9" one="yes">
+   <atom label="Store$0"/>
+</sig>
+
+<sig label="this/Process" ID="10" parentID="9" one="yes">
+   <atom label="Process$0"/>
+</sig>
+
+<sig label="this/TrustedAnalytics" ID="11" parentID="9" one="yes">
+   <atom label="TrustedAnalytics$0"/>
+</sig>
+
+<sig label="this/PublicOutput" ID="12" parentID="9" one="yes">
+   <atom label="PublicOutput$0"/>
+</sig>
+
+<sig label="this/Component" ID="9" parentID="2" abstract="yes">
+</sig>
+
+<sig label="this/Sensitive" ID="13" parentID="14" one="yes">
+   <atom label="Sensitive$0"/>
+</sig>
+
+<sig label="this/Public" ID="15" parentID="14" one="yes">
+   <atom label="Public$0"/>
+</sig>
+
+<sig label="this/DataType" ID="14" parentID="2" abstract="yes" enum="yes">
+</sig>
+
+<sig label="this/Data" ID="16" parentID="2">
+   <atom label="Data$0"/>
+</sig>
+
+<field label="dtype" ID="17" parentID="16">
+   <tuple> <atom label="Data$0"/> <atom label="Public$0"/> </tuple>
+   <types> <type ID="16"/> <type ID="14"/> </types>
+</field>
+
+<sig label="this/Access" ID="18" parentID="2">
+   <atom label="Access$0"/>
+   <atom label="Access$1"/>
+</sig>
+
+<field label="user" ID="19" parentID="18">
+   <tuple> <atom label="Access$0"/> <atom label="Admin$0"/> </tuple>
+   <tuple> <atom label="Access$1"/> <atom label="Guest$0"/> </tuple>
+   <types> <type ID="18"/> <type ID="5"/> </types>
+</field>
+
+<field label="component" ID="20" parentID="18">
+   <tuple> <atom label="Access$0"/> <atom label="PublicOutput$0"/> </tuple>
+   <tuple> <atom label="Access$1"/> <atom label="TrustedAnalytics$0"/> </tuple>
+   <types> <type ID="18"/> <type ID="9"/> </types>
+</field>
+
+<sig label="ordering/Ord" ID="21" parentID="2" one="yes" private="yes">
+   <atom label="ordering/Ord$0"/>
+</sig>
+
+<field label="First" ID="22" parentID="21" private="yes">
+   <tuple> <atom label="ordering/Ord$0"/> <atom label="Sensitive$0"/> </tuple>
+   <types> <type ID="21"/> <type ID="14"/> </types>
+</field>
+
+<field label="Next" ID="23" parentID="21" private="yes">
+   <tuple> <atom label="ordering/Ord$0"/> <atom label="Sensitive$0"/> <atom label="Public$0"/> </tuple>
+   <types> <type ID="21"/> <type ID="14"/> <type ID="14"/> </types>
+</field>
+
+<sig label="univ" ID="2" builtin="yes">
+</sig>
+
+<skolem label="$a" ID="24">
+   <tuple> <atom label="Access$1"/> </tuple>
+   <types> <type ID="18"/> </types>
+</skolem>
+
+<skolem label="$ordering/first" ID="m0">
+   <tuple> <atom label="Sensitive$0"/> </tuple>
+   <types> <type ID="14"/> </types>
+</skolem>
+
+<skolem label="$ordering/last" ID="m1">
+   <tuple> <atom label="Public$0"/> </tuple>
+   <types> <type ID="14"/> </types>
+</skolem>
+
+<skolem label="$ordering/prev" ID="m2">
+   <tuple> <atom label="Public$0"/> <atom label="Sensitive$0"/> </tuple>
+   <types> <type ID="14"/> <type ID="14"/> </types>
+</skolem>
+
+<skolem label="$ordering/next" ID="m3">
+   <tuple> <atom label="Sensitive$0"/> <atom label="Public$0"/> </tuple>
+   <types> <type ID="14"/> <type ID="14"/> </types>
+</skolem>
+
+</instance>
+
+<source filename="C:\Users\Sean Samaroo\Desktop\alloy\model-1.als" content="// --- Basic entities ---&#x000a;abstract sig User {}&#x000a;one sig Admin, Analyst, Guest extends User {}&#x000a;&#x000a;abstract sig Component {}&#x000a;one sig Store, Process, TrustedAnalytics, PublicOutput extends Component {}&#x000a;&#x000a;enum DataType { Sensitive, Public }&#x000a;&#x000a;sig Data {&#x000a;  dtype: DataType&#x000a;}&#x000a;&#x000a;// Access relation: which user can access which component&#x000a;sig Access {&#x000a;  user: User,&#x000a;  component: Component&#x000a;}&#x000a;&#x000a;// Authorized users for Sensitive data&#x000a;fact AuthorizedUsers {&#x000a;  // Admin and Analyst are allowed; Guest is unauthorized&#x000a;  // Do NOT restrict Access here, just define allowed vs not-allowed&#x000a;  no a: Access | a.user = Guest and a.component = TrustedAnalytics and some d: Data | d.dtype = Sensitive&#x000a;}&#x000a;&#x000a;// Confidentiality rule: Guest must NOT reach TrustedAnalytics for Sensitive data&#x000a;fact ConfidentialityRule {&#x000a;  all d: Data |&#x000a;    d.dtype = Sensitive implies&#x000a;      no a: Access | a.user = Guest and a.component = TrustedAnalytics&#x000a;}&#x000a;&#x000a;// Intentionally force a violation&#x000a;fact ViolationSetup {&#x000a;  some a: Access | a.user = Guest and a.component = TrustedAnalytics&#x000a;}&#x000a;&#x000a;// Ask Alloy to find the violating instance&#x000a;run {} for 5&#x000a;"/>
+
+<source filename="\$alloy4$\models\util\integer.als" content="module util/integer&#x000a;&#x000a;/*&#x000a; * A collection of utility functions for using Integers in Alloy.&#x000a; * Note that integer overflows are silently truncated to the current bitwidth&#x000a; * using the 2&apos;s complement arithmetic, unless the &quot;forbid overfows&quot; option is&#x000a; * turned on, in which case only models that don&apos;t have any overflows are &#x000a; * analyzed. &#x000a; */&#x000a;&#x000a;fun add  [n1, n2: Int] : Int { this/plus[n1, n2] }&#x000a;fun plus [n1, n2: Int] : Int { n1 fun/add n2 }&#x000a;&#x000a;fun sub   [n1, n2: Int] : Int { this/minus[n1, n2] }&#x000a;fun minus [n1, n2: Int] : Int { n1 fun/sub n2 }&#x000a;&#x000a;fun mul [n1, n2: Int] : Int { n1 fun/mul n2 }&#x000a;&#x000a;/**&#x000a; * Performs the division with &quot;round to zero&quot; semantics, except the following 3 cases&#x000a; * 1) if a is 0, then it returns 0&#x000a; * 2) else if b is 0, then it returns 1 if a is negative and -1 if a is positive&#x000a; * 3) else if a is the smallest negative integer, and b is -1, then it returns a&#x000a; */&#x000a;fun div [n1, n2: Int] : Int { n1 fun/div n2 }&#x000a;&#x000a;/** answer is defined to be the unique integer that satisfies &quot;a = ((a/b)*b) + remainder&quot; */&#x000a;fun rem [n1, n2: Int] : Int { n1 fun/rem n2 }&#x000a;&#x000a;/** negate */&#x000a;fun negate [n: Int] : Int { 0 fun/sub n }&#x000a;&#x000a;/** equal to */&#x000a;pred eq [n1, n2: Int] { int[n1] = int[n2] }&#x000a;&#x000a;/** greater than */&#x000a;pred gt [n1, n2: Int] { n1 &gt; n2 }&#x000a;&#x000a;/** less then */&#x000a;pred lt [n1, n2: Int] { n1 &lt; n2 }&#x000a;&#x000a;/** greater than or equal */&#x000a;pred gte [n1, n2: Int] { n1 &gt;= n2 }&#x000a;&#x000a;/** less than or equal */&#x000a;pred lte [n1, n2: Int] { n1 &lt;= n2 }&#x000a;&#x000a;/** integer is zero */&#x000a;pred zero [n: Int] { n = 0 }&#x000a;&#x000a;/** positive */&#x000a;pred pos  [n: Int] { n &gt; 0 }&#x000a;&#x000a;/** negative */&#x000a;pred neg  [n: Int] { n &lt; 0 }&#x000a;&#x000a;/** non-positive */&#x000a;pred nonpos [n: Int] { n &lt;= 0 }&#x000a;&#x000a;/** non-negative */&#x000a;pred nonneg [n: Int] { n &gt;= 0 }&#x000a;&#x000a;/** signum (aka sign or sgn) */&#x000a;fun signum [n: Int] : Int { n&lt;0 =&gt; (0 fun/sub 1) else (n&gt;0 =&gt; 1 else 0) }&#x000a;&#x000a;/**&#x000a; * returns the ith element (zero-based) from the set s&#x000a; * in the ordering of &apos;next&apos;, which is a linear ordering&#x000a; * relation like that provided by util/ordering&#x000a; */&#x000a;fun int2elem[i: Int, next: univ-&gt;univ, s: set univ] : lone s {&#x000a;  {e: s | #^next.e = int i }&#x000a;}&#x000a;&#x000a;/**&#x000a; * returns the index of the element (zero-based) in the&#x000a; * ordering of next, which is a linear ordering relation&#x000a; * like that provided by util/ordering&#x000a; */&#x000a;fun elem2int[e: univ, next: univ-&gt;univ] : lone Int {&#x000a;  Int[#^next.e]&#x000a;}&#x000a;&#x000a;/** returns the largest integer in the current bitwidth */&#x000a;fun max:one Int { fun/max }&#x000a;&#x000a;/** returns the smallest integer in the current bitwidth */&#x000a;fun min:one Int { fun/min }&#x000a;&#x000a;/** maps each integer (except max) to the integer after it */&#x000a;fun next:Int-&gt;Int { fun/next }&#x000a;&#x000a;/** maps each integer (except min) to the integer before it */&#x000a;fun prev:Int-&gt;Int { ~next }&#x000a;&#x000a;/** given a set of integers, return the largest element */&#x000a;fun max [es: set Int]: lone Int { es - es.^prev }&#x000a;&#x000a;/** given a set of integers, return the smallest element */&#x000a;fun min [es: set Int]: lone Int { es - es.^next }&#x000a;&#x000a;/** given an integer, return all integers prior to it */&#x000a;fun prevs [e: Int]: set Int { e.^prev }&#x000a;&#x000a;/** given an integer, return all integers following it */&#x000a;fun nexts [e: Int]: set Int { e.^next }&#x000a;&#x000a;/** returns the larger of the two integers */&#x000a;fun larger [e1, e2: Int]: Int { let a=int[e1], b=int[e2] | (a&lt;b =&gt; b else a) }&#x000a;&#x000a;/** returns the smaller of the two integers */&#x000a;fun smaller [e1, e2: Int]: Int { let a=int[e1], b=int[e2] | (a&lt;b =&gt; a else b) }&#x000a;"/>
+
+<source filename="\$alloy4$\models\util\ordering.als" content="module util/ordering[exactly elem]&#x000a;&#x000a;/*&#x000a; * Creates a single linear ordering over the atoms in elem. It also constrains all&#x000a; * the atoms to exist that are permitted by the scope on elem. That is, if the scope&#x000a; * on a signature S is 5, opening util/ordering[S] will force S to have 5 elements&#x000a; * and create a linear ordering over those five elements. The predicates and&#x000a; * functions below provide access to properties of the linear ordering, such as&#x000a; * which element is first in the ordering, or whether a given element precedes&#x000a; * another. You cannotcreate multiple linear orderings over the same signature with&#x000a; * this model. If you that functionality, try using the util/sequence module instead.&#x000a; *&#x000a; * Technical comment:&#x000a; * An important constraint: elem must contain all atoms permitted by the scope.&#x000a; * This is to let the analyzer optimize the analysis by setting all fields of each&#x000a; * instantiation of Ord to predefined values: e.g. by setting &apos;last&apos; to the highest&#x000a; * atom of elem and by setting &apos;next&apos; to {&lt;T0,T1&gt;,&lt;T1,T2&gt;,...&lt;Tn-1,Tn&gt;}, where n is&#x000a; * the scope of elem. Without this constraint, it might not be true that Ord.last is&#x000a; * a subset of elem, and that the domain and range of Ord.next lie inside elem.&#x000a; *&#x000a; * author: Ilya Shlyakhter&#x000a; * revisions: Daniel jackson&#x000a; */&#x000a;&#x000a;private one sig Ord {&#x000a;   First: set elem,&#x000a;   Next: elem -&gt; elem&#x000a;} {&#x000a;   pred/totalOrder[elem,First,Next]&#x000a;}&#x000a;&#x000a;/** first */&#x000a;fun first: one elem { Ord.First }&#x000a;&#x000a;/** last */&#x000a;fun last: one elem { elem - (next.elem) }&#x000a;&#x000a;/** return a mapping from each element to its predecessor */&#x000a;fun prev : elem-&gt;elem { ~(Ord.Next) }&#x000a;&#x000a;/** return a mapping from each element to its successor */&#x000a;fun next : elem-&gt;elem { Ord.Next }&#x000a;&#x000a;/** return elements prior to e in the ordering */&#x000a;fun prevs [e: elem]: set elem { e.^(~(Ord.Next)) }&#x000a;&#x000a;/** return elements following e in the ordering */&#x000a;fun nexts [e: elem]: set elem { e.^(Ord.Next) }&#x000a;&#x000a;/** e1 is less than e2 in the ordering */&#x000a;pred lt [e1, e2: elem] { e1 in prevs[e2] }&#x000a;&#x000a;/** e1 is greater than e2 in the ordering */&#x000a;pred gt [e1, e2: elem] { e1 in nexts[e2] }&#x000a;&#x000a;/** e1 is less than or equal to e2 in the ordering */&#x000a;pred lte [e1, e2: elem] { e1=e2 || lt [e1,e2] }&#x000a;&#x000a;/** e1 is greater than or equal to e2 in the ordering */&#x000a;pred gte [e1, e2: elem] { e1=e2 || gt [e1,e2] }&#x000a;&#x000a;/** returns the larger of the two elements in the ordering */&#x000a;fun larger [e1, e2: elem]: elem { lt[e1,e2] =&gt; e2 else e1 }&#x000a;&#x000a;/** returns the smaller of the two elements in the ordering */&#x000a;fun smaller [e1, e2: elem]: elem { lt[e1,e2] =&gt; e1 else e2 }&#x000a;&#x000a;/**&#x000a; * returns the largest element in es&#x000a; * or the empty set if es is empty&#x000a; */&#x000a;fun max [es: set elem]: lone elem { es - es.^(~(Ord.Next)) }&#x000a;&#x000a;/**&#x000a; * returns the smallest element in es&#x000a; * or the empty set if es is empty&#x000a; */&#x000a;fun min [es: set elem]: lone elem { es - es.^(Ord.Next) }&#x000a;&#x000a;assert correct {&#x000a;  let mynext = Ord.Next |&#x000a;  let myprev = ~mynext | {&#x000a;     ( all b:elem | (lone b.next) &amp;&amp; (lone b.prev) &amp;&amp; (b !in b.^mynext) )&#x000a;     ( (no first.prev) &amp;&amp; (no last.next) )&#x000a;     ( all b:elem | (b!=first &amp;&amp; b!=last) =&gt; (one b.prev &amp;&amp; one b.next) )&#x000a;     ( !one elem =&gt; (one first &amp;&amp; one last &amp;&amp; first!=last &amp;&amp; one first.next &amp;&amp; one last.prev) )&#x000a;     ( one elem =&gt; (first=elem &amp;&amp; last=elem &amp;&amp; no myprev &amp;&amp; no mynext) )&#x000a;     ( myprev=~mynext )&#x000a;     ( elem = first.*mynext )&#x000a;     (all disj a,b:elem | a in b.^mynext or a in b.^myprev)&#x000a;     (no disj a,b:elem | a in b.^mynext and a in b.^myprev)&#x000a;     (all disj a,b,c:elem | (b in a.^mynext and c in b.^mynext) =&gt;(c in a.^mynext))&#x000a;     (all disj a,b,c:elem | (b in a.^myprev and c in b.^myprev) =&gt;(c in a.^myprev))&#x000a;  }&#x000a;}&#x000a;run {} for exactly 0 elem expect 0&#x000a;run {} for exactly 1 elem expect 1&#x000a;run {} for exactly 2 elem expect 1&#x000a;run {} for exactly 3 elem expect 1&#x000a;run {} for exactly 4 elem expect 1&#x000a;check correct for exactly 0 elem&#x000a;check correct for exactly 1 elem&#x000a;check correct for exactly 2 elem&#x000a;check correct for exactly 3 elem&#x000a;check correct for exactly 4 elem&#x000a;check correct for exactly 5 elem&#x000a;"/>
+
+</alloy>
